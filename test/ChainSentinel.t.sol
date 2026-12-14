@@ -59,7 +59,7 @@ contract ChainSentinelTest {
         address alice = address(0xA11CE);
         address bob = address(0xB0B);
         vm.deal(alice, 10 ether);
-        vm.deal(bob, 2 ether);
+        vm.deal(bob, 4 ether);
 
         vm.prank(alice);
         vulnPool.deposit{value: 1 wei}();
