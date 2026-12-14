@@ -25,6 +25,11 @@ flowchart LR
 | **SWC-107 / SWC-115** | `contracts/vulnerable/VulnerableVault.sol` | Reentrancy on `withdraw()` + `tx.origin` auth bypass | `contracts/secure/SecureVault.sol` | Checks-Effects-Interactions, `nonReentrant` lock, `onlyOwner` |
 | **SWC-121** | `contracts/vulnerable/SignatureBridge.sol` | Cross-chain/same-chain signature replay & zero-signer `ecrecover` | `contracts/secure/SecureSignatureBridge.sol` | EIP-712 style `block.chainid`, per-user `nonces`, deadline, `recovered != address(0)` |
 | **DeFi Share Inflation** | `contracts/vulnerable/SpotOraclePool.sol` | Forced ETH donation inflates denominator to mint `0` shares | `contracts/secure/SecureOraclePool.sol` | Internal `managedAssets` accounting + `VIRTUAL_OFFSET` (`1e3`) |
+| **Flash-Loan Spot Oracle** | `contracts/vulnerable/FlashLendPool.sol` | Single-block AMM reserve manipulation inflates LTV borrow cap 10x | `contracts/secure/SecureTWAPOraclePool.sol` | `MAX_DEVIATION_BPS` (5%) TWAP guard, staleness window & `nonReentrant` |
+
+## Fuzzing & Stateful Invariant Testing
+
+`test/ChainSentinelInvariant.t.sol` runs property-based Foundry fuzzing (`testFuzz_*`) and stateful invariant verification (`invariant_VaultSolvencyAlwaysHolds`) via `VaultHandler`, proving `address(vault).balance >= sum(userBalances)` across randomized deposit/withdraw sequences.
 
 ---
 

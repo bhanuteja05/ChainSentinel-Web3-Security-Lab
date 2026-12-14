@@ -7,6 +7,8 @@ import {VaultExploitAttacker} from "../contracts/attacker/VaultExploitAttacker.s
 import {SpotOraclePool} from "../contracts/vulnerable/SpotOraclePool.sol";
 import {SecureOraclePool} from "../contracts/secure/SecureOraclePool.sol";
 import {SecureSignatureBridge} from "../contracts/secure/SecureSignatureBridge.sol";
+import {FlashLendPool} from "../contracts/vulnerable/FlashLendPool.sol";
+import {SecureTWAPOraclePool} from "../contracts/secure/SecureTWAPOraclePool.sol";
 
 interface Vm {
     function deal(address account, uint256 newBalance) external;
@@ -101,5 +103,29 @@ contract ChainSentinelTest {
         // Replay must revert because nonce incremented
         vm.expectRevert();
         bridge.claim(recipient, amount, deadline, v, r, s);
+    }
+
+    function test_FlashLoanSpotManipulationVsTWAPGuard() public {
+        FlashLendPool vulnLend = new FlashLendPool();
+        address attacker = address(0xBAD);
+        vm.deal(attacker, 2 ether);
+
+        vm.prank(attacker);
+        vulnLend.depositCollateral{value: 1 ether}();
+        // Manipulate spot ratio 10x (from 2,000 to 20,000)
+        vm.prank(attacker);
+        vulnLend.manipulateSpotReserves(10 ether, 200_000 ether);
+        vm.prank(attacker);
+        vulnLend.borrow(15_000 ether);
+        require(vulnLend.borrowedB(attacker) == 15_000 ether, "Spot pool over-lent against inflated oracle");
+
+        SecureTWAPOraclePool safeLend = new SecureTWAPOraclePool(address(this), 2000);
+        vm.prank(attacker);
+        safeLend.depositCollateral{value: 1 ether}();
+
+        // Inflated spot price (20,000 vs 2,000 TWAP) exceeds 5% deviation threshold
+        vm.prank(attacker);
+        vm.expectRevert();
+        safeLend.borrow(15_000 ether, 20_000);
     }
 }

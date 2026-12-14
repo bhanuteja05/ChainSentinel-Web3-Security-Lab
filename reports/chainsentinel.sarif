@@ -9,6 +9,20 @@
           "informationUri": "https://github.com/bhanuteja05/ChainSentinel-Web3-Security-Lab",
           "rules": [
             {
+              "id": "CS-DEFI-FLASHLOAN",
+              "name": "Collateral/lending relies on mutable spot reserve ratio without TWAP deviation bounds",
+              "shortDescription": {
+                "text": "Collateral/lending relies on mutable spot reserve ratio without TWAP deviation bounds"
+              },
+              "fullDescription": {
+                "text": "Use time-weighted average pricing (TWAP) with strict spot-deviation and staleness checks."
+              },
+              "properties": {
+                "swc": "DEFI-001",
+                "severity": "CRITICAL"
+              }
+            },
+            {
               "id": "CS-SWC-121",
               "name": "Signature verification missing replay/zero-signer guards (block.chainid domain separation, per-signer nonce tracking, recovered != address(0) validation)",
               "shortDescription": {
@@ -68,6 +82,25 @@
         }
       },
       "results": [
+        {
+          "ruleId": "CS-DEFI-FLASHLOAN",
+          "level": "error",
+          "message": {
+            "text": "[CRITICAL] (DEFI-001) Collateral/lending relies on mutable spot reserve ratio without TWAP deviation bounds \u2014 Use time-weighted average pricing (TWAP) with strict spot-deviation and staleness checks."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contracts/vulnerable/FlashLendPool.sol"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
         {
           "ruleId": "CS-SWC-121",
           "level": "error",

@@ -200,6 +200,25 @@ def scan_solidity_source(source: str, file_label: str) -> list[SolidityFinding]:
             )
             break
 
+    # Rule 7: Mutable AMM spot-reserve pricing without TWAP / deviation bounds
+    if re.search(r"ammReserve\w*\s*/\s*ammReserve\w*|reserve\w*\s*/\s*reserve\w*", joined_code) and "twap" not in joined_code.lower():
+        spot_line = next(
+            (i for i, l in enumerate(code_lines, start=1) if re.search(r"reserve\w*\s*/\s*reserve\w*", l, re.I)),
+            1,
+        )
+        findings.append(
+            SolidityFinding(
+                rule_id="CS-DEFI-FLASHLOAN",
+                swc_id="DEFI-001",
+                severity="CRITICAL",
+                title="Collateral/lending relies on mutable spot reserve ratio without TWAP deviation bounds",
+                file=file_label,
+                line=spot_line,
+                snippet=raw_lines[spot_line - 1].strip(),
+                remediation="Use time-weighted average pricing (TWAP) with strict spot-deviation and staleness checks.",
+            )
+        )
+
     return findings
 
 

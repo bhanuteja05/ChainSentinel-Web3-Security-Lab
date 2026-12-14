@@ -198,6 +198,28 @@ async function runTests() {
     assert.ok(bobDep.decoded[0] > 0n, "SecureOraclePool mints non-zero shares despite direct ETH donation");
     console.log("[EVM PASS] Test 4: SecureOraclePool defended against forced-balance share inflation");
   }
+
+  // 5. Flash-Loan AMM Spot-Reserve Oracle Manipulation vs SecureTWAPOraclePool
+  {
+    const vm = await setupVM();
+    await fund(vm, attackerEOA, 50);
+    await fund(vm, owner, 10);
+
+    const vulnLend = await deploy(vm, owner, contracts.FlashLendPool);
+    assert.equal((await callContract(vm, attackerEOA, vulnLend, contracts.FlashLendPool.iface, "depositCollateral", [], ethers.parseEther("1"))).ok, true);
+    assert.equal((await callContract(vm, attackerEOA, vulnLend, contracts.FlashLendPool.iface, "manipulateSpotReserves", [ethers.parseEther("10"), ethers.parseEther("200000")])).ok, true);
+    assert.equal((await callContract(vm, attackerEOA, vulnLend, contracts.FlashLendPool.iface, "borrow", [ethers.parseEther("15000")])).ok, true);
+    const borrowed = (await callContract(vm, attackerEOA, vulnLend, contracts.FlashLendPool.iface, "borrowedB", [attackerEOA])).decoded[0];
+    assert.equal(borrowed, ethers.parseEther("15000"), "FlashLendPool allowed 10x over-borrowing from manipulated spot reserves");
+
+    const safeLend = await deploy(vm, owner, contracts.SecureTWAPOraclePool, [owner, 2000n]);
+    assert.equal((await callContract(vm, attackerEOA, safeLend, contracts.SecureTWAPOraclePool.iface, "depositCollateral", [], ethers.parseEther("1"))).ok, true);
+    const blocked = await callContract(vm, attackerEOA, safeLend, contracts.SecureTWAPOraclePool.iface, "borrow", [ethers.parseEther("15000"), 20000n]);
+    assert.equal(blocked.ok, false, "SecureTWAPOraclePool must revert when spot price deviates >5% from TWAP");
+    const safeBorrow = await callContract(vm, attackerEOA, safeLend, contracts.SecureTWAPOraclePool.iface, "borrow", [ethers.parseEther("1000"), 2050n]);
+    assert.equal(safeBorrow.ok, true, "SecureTWAPOraclePool permits borrow within bounded 5% TWAP tolerance");
+    console.log("[EVM PASS] Test 5: FlashLendPool spot manipulation drained 15,000; SecureTWAPOraclePool blocked >5% deviation");
+  }
 }
 
 runTests().catch((err) => {

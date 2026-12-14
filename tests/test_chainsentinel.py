@@ -16,6 +16,7 @@ def test_scanner_detects_all_vulnerable_contracts() -> None:
     assert "CS-SWC-115" in rule_ids, "Expected tx.origin (SWC-115) detection in VulnerableVault"
     assert "CS-SWC-121" in rule_ids, "Expected Signature Replay (SWC-121) in SignatureBridge"
     assert "CS-DEFI-INFLATION" in rule_ids, "Expected SpotOraclePool donation inflation finding"
+    assert "CS-DEFI-FLASHLOAN" in rule_ids, "Expected FlashLendPool spot-reserve manipulation finding"
 
 
 def test_secure_contracts_pass_with_zero_findings() -> None:
