@@ -1,0 +1,12 @@
+{
+  "name": "chainsentinel-web3-security-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Solidity Smart Contract Security, Exploit PoCs, and Automated SWC Static Analysis",
+  "scripts": {
+    "compile": "node scripts/compile_contracts.mjs"
+  },
+  "devDependencies": {
+    "solc": "0.8.24"
+  }
+}

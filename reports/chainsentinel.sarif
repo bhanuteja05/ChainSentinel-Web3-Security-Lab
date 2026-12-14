@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "ChainSentinel",
+          "informationUri": "https://github.com/bhanuteja05/ChainSentinel-Web3-Security-Lab",
+          "rules": [
+            {
+              "id": "CS-SWC-121",
+              "name": "Signature verification missing replay/zero-signer guards (block.chainid domain separation, per-signer nonce tracking, recovered != address(0) validation)",
+              "shortDescription": {
+                "text": "Signature verification missing replay/zero-signer guards (block.chainid domain separation, per-signer nonce tracking, recovered != address(0) validation)"
+              },
+              "fullDescription": {
+                "text": "Bind signatures to block.chainid, per-user nonces, deadlines, and verify recovered != address(0)."
+              },
+              "properties": {
+                "swc": "SWC-121",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "CS-DEFI-INFLATION",
+              "name": "Share pricing depends directly on address(this).balance (donation inflation risk)",
+              "shortDescription": {
+                "text": "Share pricing depends directly on address(this).balance (donation inflation risk)"
+              },
+              "fullDescription": {
+                "text": "Track internal managedAssets accounting and apply a virtual share offset."
+              },
+              "properties": {
+                "swc": "SWC-132",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "CS-SWC-115",
+              "name": "Authorization relies on tx.origin",
+              "shortDescription": {
+                "text": "Authorization relies on tx.origin"
+              },
+              "fullDescription": {
+                "text": "Use msg.sender with explicit role/owner verification instead of tx.origin."
+              },
+              "properties": {
+                "swc": "SWC-115",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "CS-SWC-107",
+              "name": "Potential Reentrancy in function 'withdraw' (state modified after external ETH call)",
+              "shortDescription": {
+                "text": "Potential Reentrancy in function 'withdraw' (state modified after external ETH call)"
+              },
+              "fullDescription": {
+                "text": "Apply Checks-Effects-Interactions (update balances before external call) and add nonReentrant guard."
+              },
+              "properties": {
+                "swc": "SWC-107",
+                "severity": "CRITICAL"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CS-SWC-121",
+          "level": "error",
+          "message": {
+            "text": "[HIGH] (SWC-121) Signature verification missing replay/zero-signer guards (block.chainid domain separation, per-signer nonce tracking, recovered != address(0) validation) \u2014 Bind signatures to block.chainid, per-user nonces, deadlines, and verify recovered != address(0)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contracts/vulnerable/SignatureBridge.sol"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CS-DEFI-INFLATION",
+          "level": "error",
+          "message": {
+            "text": "[HIGH] (SWC-132) Share pricing depends directly on address(this).balance (donation inflation risk) \u2014 Track internal managedAssets accounting and apply a virtual share offset."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contracts/vulnerable/SpotOraclePool.sol"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CS-SWC-115",
+          "level": "error",
+          "message": {
+            "text": "[HIGH] (SWC-115) Authorization relies on tx.origin \u2014 Use msg.sender with explicit role/owner verification instead of tx.origin."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contracts/vulnerable/VulnerableVault.sol"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CS-SWC-107",
+          "level": "error",
+          "message": {
+            "text": "[CRITICAL] (SWC-107) Potential Reentrancy in function 'withdraw' (state modified after external ETH call) \u2014 Apply Checks-Effects-Interactions (update balances before external call) and add nonReentrant guard."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "contracts/vulnerable/VulnerableVault.sol"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

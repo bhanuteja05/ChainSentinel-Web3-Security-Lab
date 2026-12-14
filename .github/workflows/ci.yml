@@ -1,0 +1,42 @@
+name: ChainSentinel Web3 Security CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  solidity-and-static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install solc & pytest
+        run: |
+          npm install
+          pip install pytest
+      - name: Compile all Solidity 0.8.24 contracts
+        run: npm run compile
+      - name: Run Python static security analyzer tests & audit report
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest -v
+          python -m chainsentinel.cli contracts/ --sarif reports/chainsentinel.sarif --markdown reports/AUDIT_REPORT.md
+
+  foundry-exploit-pocs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Build & run Foundry exploit PoCs
+        run: |
+          forge build
+          forge test -vvv
