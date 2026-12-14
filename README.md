@@ -30,10 +30,11 @@ flowchart LR
 
 ## Quickstart
 
-### 1. Compile Solidity 0.8.24 Contracts & Run Python Security Scanner
+### 1. Compile Solidity 0.8.24 Contracts, Run EVM Exploit PoCs & Python Scanner
 ```bash
 npm install
 npm run compile
+npm run test:evm
 PYTHONPATH=. pytest -v
 PYTHONPATH=. python -m chainsentinel.cli contracts/ --sarif reports/chainsentinel.sarif --markdown reports/AUDIT_REPORT.md
 ```

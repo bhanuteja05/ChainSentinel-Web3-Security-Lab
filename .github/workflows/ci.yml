@@ -21,8 +21,10 @@ jobs:
         run: |
           npm install
           pip install pytest
-      - name: Compile all Solidity 0.8.24 contracts
-        run: npm run compile
+      - name: Compile Solidity 0.8.24 contracts & run EVM exploit PoCs
+        run: |
+          npm run compile
+          npm run test:evm
       - name: Run Python static security analyzer tests & audit report
         env:
           PYTHONPATH: .
