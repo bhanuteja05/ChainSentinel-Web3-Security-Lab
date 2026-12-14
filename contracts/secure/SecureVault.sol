@@ -4,6 +4,7 @@ pragma solidity 0.8.24;
 /// @title SecureVault - Remediated ETH vault enforcing CEI pattern, reentrancy lock, and RBAC
 contract SecureVault {
     mapping(address => uint256) public balances;
+    uint256 public totalDeposits;
     address public immutable owner;
     uint256 private _locked = 1;
 
@@ -12,6 +13,7 @@ contract SecureVault {
     error ZeroAmount();
     error ZeroAddress();
     error InsufficientBalance();
+    error NoSurplusETH();
     error TransferFailed();
 
     event Deposited(address indexed user, uint256 amount);
@@ -38,6 +40,7 @@ contract SecureVault {
     function deposit() external payable {
         if (msg.value == 0) revert ZeroAmount();
         balances[msg.sender] += msg.value;
+        totalDeposits += msg.value;
         emit Deposited(msg.sender, msg.value);
     }
 
@@ -47,17 +50,21 @@ contract SecureVault {
         if (bal == 0) revert InsufficientBalance();
 
         balances[msg.sender] = 0;
+        totalDeposits -= bal;
         emit Withdrawn(msg.sender, bal);
 
         (bool ok, ) = msg.sender.call{value: bal}("");
         if (!ok) revert TransferFailed();
     }
 
+    /// @notice Rescues only untracked surplus ETH above active user liabilities (protects user solvency).
     function emergencySweep(address payable recipient) external onlyOwner nonReentrant {
         if (recipient == address(0)) revert ZeroAddress();
-        uint256 amount = address(this).balance;
-        emit EmergencyPausedSweep(recipient, amount);
-        (bool ok, ) = recipient.call{value: amount}("");
+        uint256 currentBalance = address(this).balance;
+        if (currentBalance <= totalDeposits) revert NoSurplusETH();
+        uint256 surplus = currentBalance - totalDeposits;
+        emit EmergencyPausedSweep(recipient, surplus);
+        (bool ok, ) = recipient.call{value: surplus}("");
         if (!ok) revert TransferFailed();
     }
 }

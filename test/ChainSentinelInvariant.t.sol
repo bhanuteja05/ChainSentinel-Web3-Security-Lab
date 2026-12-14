@@ -59,6 +59,12 @@ contract ChainSentinelInvariantTest {
         handler = new VaultHandler(vault);
     }
 
+    /// @notice Focus Foundry's stateful invariant runner exclusively on VaultHandler.
+    function targetContracts() public view returns (address[] memory targets) {
+        targets = new address[](1);
+        targets[0] = address(handler);
+    }
+
     function testFuzz_DepositWithdrawConservesETH(uint96 rawAmount) public {
         uint256 amount = (uint256(rawAmount) % 50 ether) + 1;
         address user = address(0xCAFE);
