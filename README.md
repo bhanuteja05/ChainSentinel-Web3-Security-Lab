@@ -1,38 +1,44 @@
-# ChainSentinel
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="ChainSentinel architecture: Solidity scanner, live dashboard, SARIF reports, and read-only EVM event monitor" width="100%">
+</p>
 
-[![CI](https://github.com/bhanuteja05/ChainSentinel-Web3-Security-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/bhanuteja05/ChainSentinel-Web3-Security-Lab/actions/workflows/ci.yml)
-[![Solidity 0.8.24](https://img.shields.io/badge/Solidity-0.8.24-363636.svg)](foundry.toml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<h1 align="center">ChainSentinel</h1>
 
-**A local-first smart-contract security lab** combining a Solidity source scanner, a continuous audit dashboard, a read-only EVM event monitor, and vulnerable-versus-remediated contract demonstrations.
+<p align="center">
+  A local-first smart contract security lab: scan Solidity, watch code changes, inspect EVM events, and compare vulnerable contracts with remediations.
+</p>
 
-> The source scanner uses pattern-based heuristics for learning and triage. It is not a formal audit and can produce false positives or miss vulnerabilities.
+<p align="center">
+  <a href="https://github.com/bhanuteja05/ChainSentinel-Web3-Security-Lab/actions/workflows/ci.yml"><img src="https://github.com/bhanuteja05/ChainSentinel-Web3-Security-Lab/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Solidity-0.8.24-363636.svg" alt="Solidity 0.8.24">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB.svg" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/Node.js-22-339933.svg" alt="Node.js 22">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"></a>
+</p>
 
-## What it demonstrates
+> **Scope note:** the Solidity source scanner uses pattern-based heuristics for triage and education. It is not a formal audit and may report false positives or miss vulnerabilities.
 
-- **Static analysis:** Python rules report selected SWC and DeFi risk patterns, with JSON, SARIF 2.1.0, and Markdown output.
-- **Continuous review:** the local dashboard streams scan progress; `--watch` rescans when Solidity files are added, changed, or removed, and compares findings between scans.
-- **Read-only chain monitoring:** an optional WebSocket monitor decodes events from a configured contract ABI and address. It never signs or sends transactions.
-- **Security testing:** vulnerable and remediated Solidity examples are paired with EVM exploit PoCs, Foundry tests, fuzz tests, and an invariant test.
-- **CI:** GitHub Actions compiles the contracts and runs the scanner, monitor, and EVM tests.
+## Dashboard preview
 
-## Architecture
+Illustrative UI preview using sample scan output; live findings depend on the Solidity files you scan.
 
-```mermaid
-flowchart LR
-    Solidity["Solidity source"] --> Scanner["Python SWC/DeFi scanner"]
-    Scanner --> Dashboard["Live local dashboard<br/>optional file watch"]
-    Scanner --> Reports["SARIF + Markdown reports"]
-    RPC["EVM WebSocket RPC<br/>read-only"] --> Monitor["ABI event monitor"]
-    ABI["Contract ABI + address"] --> Monitor
-    Vulnerable["Vulnerable contracts"] --> PoC["EVM / Foundry PoCs"]
-    Secure["Remediated contracts"] --> PoC
-    Solidity --> CI["GitHub Actions"]
-```
+<p align="center">
+  <img src="docs/assets/dashboard-preview.svg" alt="Illustrative ChainSentinel dashboard with scan progress and sample Solidity findings" width="100%">
+</p>
+
+## What it does
+
+| Capability | What you can demonstrate |
+| --- | --- |
+| Solidity source analysis | Selected SWC and DeFi risk heuristics with JSON, SARIF 2.1.0, and Markdown reports |
+| Continuous local review | Live per-file progress, automatic rescans on `.sol` additions/edits/removals, and new/resolved finding diffs |
+| Passive EVM monitoring | ABI-decoded contract logs from a WebSocket RPC endpoint; no transaction signing or submission |
+| Vulnerability research | Vulnerable and remediated DeFi examples with EVM exploit PoCs, Foundry tests, fuzzing, and an invariant |
+| CI checks | GitHub Actions compiles the Solidity sources and runs Python, monitor, EVM, and Foundry checks |
 
 ## Quick start
 
-Requirements: Node.js 22+, Python 3.12+, and npm. Foundry is optional for the additional Solidity test suite.
+Requirements: Node.js 22+, Python 3.12+, npm. Install Foundry only if you want to run the additional `forge` commands.
 
 ```bash
 npm ci
@@ -49,9 +55,13 @@ PYTHONPATH=. python -m chainsentinel.cli contracts/ \
   --markdown reports/AUDIT_REPORT.md
 ```
 
-Run the optional Foundry suite with `forge build && forge test -vvv`.
+`npm run compile` uses the pinned Solidity 0.8.24 compiler. The scanner exits with status `1` when `--fail-on-high` is set and high/critical findings exist:
 
-## Continuous local audit dashboard
+```bash
+PYTHONPATH=. python -m chainsentinel.cli contracts/ --fail-on-high
+```
+
+## Continuous Solidity dashboard
 
 ```bash
 PYTHONPATH=. python -m chainsentinel.cli contracts/ \
@@ -60,40 +70,62 @@ PYTHONPATH=. python -m chainsentinel.cli contracts/ \
   --markdown reports/AUDIT_REPORT.md
 ```
 
-Open `http://127.0.0.1:8765`. The dashboard binds to loopback only. It rescans Solidity files under the selected target and shows current findings plus finding changes. Press `Ctrl+C` to stop. This watches the local source tree; it does not watch a GitHub repository or monitor on-chain activity.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The dashboard binds to loopback only. It rescans the selected local source tree when Solidity files change, then updates the current findings and highlights findings added or resolved since the prior scan. Press `Ctrl+C` to stop.
 
-## Read-only EVM event monitor
+This watches files on the machine running ChainSentinel; it does not watch GitHub automatically or monitor blockchain activity.
 
-Deploy `SecureVault` to a test network such as Sepolia, then configure its address and a WebSocket RPC endpoint. The RPC URL can contain a provider API key, so keep it in `.env` and never commit it.
+## Read-only Sepolia event monitor
+
+The repository includes a Sepolia-only `SecureVault` deployment script and a separate read-only event monitor. Use a burner wallet funded **only with test ETH**.
+
+1. Copy `.env.example` to `.env`.
+2. Set `SEPOLIA_RPC_URL`, `SEPOLIA_RPC_WS_URL`, and `DEPLOYER_PRIVATE_KEY` in `.env`. Never commit or share the RPC credentials or wallet key.
+3. Load the values and deploy:
 
 ```bash
-cp .env.example .env
-# Edit .env: set your WebSocket RPC URL and deployed contract address.
 set -a
 . ./.env
 set +a
+forge script script/DeploySecureVault.s.sol:DeploySecureVault \
+  --rpc-url "$SEPOLIA_RPC_URL" --broadcast
+```
+
+The deployment script checks `block.chainid` and refuses to deploy anywhere except Sepolia. Copy the deployed address from Foundry's output into `CHAINSENTINEL_CONTRACT_ADDRESS` in `.env`, then start the monitor:
+
+```bash
 node scripts/watch_contract_events.mjs
 ```
 
-The sample ABI is `examples/abis/SecureVault.json`. Set `CHAINSENTINEL_EVENT_NAMES` to a comma-separated list of event names or signatures, or leave it empty to monitor every event in the ABI. Events are printed as JSON Lines with chain ID, event arguments, block/transaction references, and the reorg `removed` flag. The monitor needs a WebSocket-capable RPC endpoint; it does not inspect pending transactions or submit transactions.
+The sample ABI is `examples/abis/SecureVault.json`. Configure `CHAINSENTINEL_EVENT_NAMES` as a comma-separated list of event names/signatures, or leave it empty to monitor every ABI event. The monitor prints JSON Lines containing chain ID, event arguments, block/transaction references, and a reorg `removed` flag. It observes emitted logs only; it is not a mempool monitor, exploit detector, or transaction sender. A real monitoring session requires your own WebSocket RPC provider and a deployed contract.
 
 ## Vulnerability demonstrations
 
-| Class | Vulnerable example | Remediated example | Demonstrated defense |
+| Risk | Vulnerable example | Remediated example | Defense demonstrated |
 | --- | --- | --- | --- |
-| Reentrancy / `tx.origin` | `VulnerableVault.sol` | `SecureVault.sol` | Checks-effects-interactions, reentrancy guard, owner check |
+| Reentrancy and `tx.origin` authorization | `VulnerableVault.sol` | `SecureVault.sol` | Checks-effects-interactions, reentrancy guard, owner check |
 | Signature replay | `SignatureBridge.sol` | `SecureSignatureBridge.sol` | Chain-bound signing, nonce, deadline, zero-signer check |
 | Share-price inflation | `SpotOraclePool.sol` | `SecureOraclePool.sol` | Managed-asset accounting and virtual share offset |
 | Spot-price manipulation | `FlashLendPool.sol` | `SecureTWAPOraclePool.sol` | TWAP validation, deviation and staleness limits |
 
-These contracts are intentionally educational examples, not production-ready financial software.
+These are educational examples, not production-ready financial contracts.
 
-## Validation and scope
+## Testing
 
-The test suites are deterministic and do not require a live RPC endpoint. The event monitor's unit tests cover configuration validation, ABI event selection, decoding, and subscription cleanup. A real monitoring session additionally requires a deployed contract and a WebSocket RPC provider.
+```bash
+npm run compile
+npm run test:evm
+npm run test:monitor
+PYTHONPATH=. python -m pytest -v
+forge build
+forge test -vvv
+npm audit
+```
 
-The scanner currently implements heuristics, not compiler-level dataflow analysis. Use its findings as review leads, verify them manually, and do not treat a zero-finding result as proof that a contract is secure. The monitor observes emitted contract logs only; it is not an exploit detector or mempool monitor.
+Monitor unit tests are deterministic and do not require RPC credentials. They cover configuration validation, ABI event selection/decoding, asynchronous subscription setup, and cleanup. The Foundry suite covers the Solidity PoCs, fuzzing, and the vault solvency invariant.
 
-## Responsible use
+## Security and limitations
 
-Use the scanner on code you own or are authorized to review. The event monitor is read-only and requires no wallet private key. Never commit RPC credentials; rotate a provider key if it is exposed.
+- Treat scanner results as review leads; a clean scan does not establish that a contract is secure.
+- Rules are pattern-based, not compiler-level dataflow analysis.
+- The event monitor requires an ABI, contract address, and WebSocket RPC provider; provider credentials belong only in the ignored local `.env`.
+- Use the scanner only on code you own or are authorized to review. Never use a production wallet key for test deployments.

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title description">
+  <title id="title">ChainSentinel dashboard preview</title>
+  <desc id="description">Illustrative live Solidity scan dashboard showing eight files scanned and five heuristic findings.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#101c2d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#020617" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="760" rx="28" fill="url(#background)"/>
+  <circle cx="1140" cy="90" r="180" fill="#0ea5e9" opacity=".06"/>
+  <circle cx="120" cy="690" r="220" fill="#10b981" opacity=".04"/>
+
+  <g font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+    <rect x="36" y="34" width="1208" height="692" rx="20" fill="#0f172a" stroke="#253247"/>
+    <rect x="36" y="34" width="1208" height="4" rx="2" fill="url(#accent)"/>
+    <circle cx="68" cy="68" r="8" fill="#fb7185"/>
+    <circle cx="94" cy="68" r="8" fill="#fbbf24"/>
+    <circle cx="120" cy="68" r="8" fill="#34d399"/>
+    <text x="640" y="73" text-anchor="middle" fill="#718096" font-size="13">localhost:8765</text>
+
+    <text x="82" y="137" fill="#f8fafc" font-size="29" font-weight="750">ChainSentinel</text>
+    <text x="82" y="166" fill="#94a3b8" font-size="14">Smart contract security · local continuous audit</text>
+    <rect x="1018" y="112" width="176" height="36" rx="18" fill="#052e2b" stroke="#0f766e"/>
+    <circle cx="1040" cy="130" r="5" fill="#34d399"/>
+    <text x="1054" y="135" fill="#6ee7b7" font-size="12" font-weight="700" letter-spacing="1">WATCHING</text>
+
+    <g filter="url(#shadow)">
+      <rect x="82" y="195" width="1112" height="154" rx="16" fill="#111e30" stroke="#29384e"/>
+    </g>
+    <text x="110" y="232" fill="#e2e8f0" font-size="15" font-weight="650">Target: contracts/</text>
+    <text x="1165" y="232" text-anchor="end" fill="#64748b" font-size="12">Scan #3 · completed</text>
+    <rect x="110" y="253" width="1056" height="10" rx="5" fill="#263449"/>
+    <rect x="110" y="253" width="1056" height="10" rx="5" fill="url(#accent)"/>
+    <text x="110" y="292" fill="#cbd5e1" font-size="14">8 / 8 Solidity files scanned</text>
+    <text x="1166" y="292" text-anchor="end" fill="#94a3b8" font-size="13">Last file: VulnerableVault.sol</text>
+    <rect x="110" y="311" width="148" height="24" rx="12" fill="#17283c"/>
+    <text x="184" y="327" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="650">AUTO-RESCAN ENABLED</text>
+
+    <text x="82" y="398" fill="#f1f5f9" font-size="18" font-weight="700">Current findings</text>
+    <text x="1194" y="398" text-anchor="end" fill="#94a3b8" font-size="13">5 total · 2 critical/high examples shown</text>
+
+    <g filter="url(#shadow)">
+      <rect x="82" y="420" width="1112" height="88" rx="13" fill="#111e30" stroke="#29384e"/>
+      <rect x="82" y="420" width="4" height="88" rx="2" fill="#fb7185"/>
+      <rect x="82" y="520" width="1112" height="88" rx="13" fill="#111e30" stroke="#29384e"/>
+      <rect x="82" y="520" width="4" height="88" rx="2" fill="#fbbf24"/>
+      <rect x="82" y="620" width="1112" height="74" rx="13" fill="#111e30" stroke="#29384e"/>
+      <rect x="82" y="620" width="4" height="74" rx="2" fill="#fbbf24"/>
+    </g>
+
+    <rect x="108" y="440" width="96" height="24" rx="12" fill="#3b1420"/>
+    <text x="156" y="456" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="750">CRITICAL</text>
+    <text x="222" y="458" fill="#e2e8f0" font-size="14" font-weight="700">CS-SWC-107 · Potential reentrancy</text>
+    <text x="222" y="484" fill="#94a3b8" font-size="12">contracts/vulnerable/VulnerableVault.sol · line 23</text>
+    <text x="1158" y="463" text-anchor="end" fill="#7dd3fc" font-size="12">View remediation →</text>
+
+    <rect x="108" y="540" width="72" height="24" rx="12" fill="#3a2a12"/>
+    <text x="144" y="556" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="750">HIGH</text>
+    <text x="198" y="558" fill="#e2e8f0" font-size="14" font-weight="700">CS-SWC-115 · Authorization uses tx.origin</text>
+    <text x="198" y="584" fill="#94a3b8" font-size="12">contracts/vulnerable/VulnerableVault.sol · line 32</text>
+    <text x="1158" y="563" text-anchor="end" fill="#7dd3fc" font-size="12">View remediation →</text>
+
+    <text x="110" y="650" fill="#94a3b8" font-size="13">2 additional heuristic findings</text>
+    <text x="1165" y="650" text-anchor="end" fill="#64748b" font-size="12">Illustrative preview · sample repository scan</text>
+  </g>
+</svg>
