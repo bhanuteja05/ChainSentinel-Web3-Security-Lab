@@ -5,7 +5,8 @@
   "description": "Solidity Smart Contract Security, Exploit PoCs, and Automated SWC Static Analysis",
   "scripts": {
     "compile": "node scripts/compile_contracts.mjs",
-    "test:evm": "node scripts/run_evm_pocs.mjs"
+    "test:evm": "node scripts/run_evm_pocs.mjs",
+    "test:monitor": "node --test scripts/watch_contract_events.test.mjs"
   },
   "devDependencies": {
     "@ethereumjs/common": "^10.1.3",
@@ -13,5 +14,10 @@
     "@ethereumjs/vm": "^10.1.3",
     "ethers": "^6.17.0",
     "solc": "0.8.24"
+  },
+  "overrides": {
+    "solc": {
+      "tmp": "0.2.7"
+    }
   }
 }
