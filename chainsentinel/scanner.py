@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 
 @dataclass(frozen=True)
@@ -21,6 +21,15 @@ class SolidityFinding:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+@dataclass(frozen=True)
+class ScanProgress:
+    completed_files: int
+    total_files: int
+    file: str
+    file_findings: tuple[SolidityFinding, ...]
+    total_findings: int
 
 
 def _strip_comments(source: str) -> list[str]:
@@ -222,13 +231,29 @@ def scan_solidity_source(source: str, file_label: str) -> list[SolidityFinding]:
     return findings
 
 
-def scan_directory(target: Path, ignore_attacker: bool = True) -> list[SolidityFinding]:
+def scan_directory(
+    target: Path,
+    ignore_attacker: bool = True,
+    on_progress: Callable[[ScanProgress], None] | None = None,
+) -> list[SolidityFinding]:
     """Scan all .sol files recursively under target path."""
     findings: list[SolidityFinding] = []
     sol_files = [target] if target.is_file() else sorted(target.rglob("*.sol"))
-    for sol_file in sol_files:
-        if ignore_attacker and "attacker" in sol_file.parts:
-            continue
+    if ignore_attacker:
+        sol_files = [sol_file for sol_file in sol_files if "attacker" not in sol_file.parts]
+    total_files = len(sol_files)
+    for completed_files, sol_file in enumerate(sol_files, start=1):
         rel = sol_file.name if target.is_file() else str(sol_file.relative_to(target.parent if target.name == "contracts" else target)).replace("\\", "/")
-        findings.extend(scan_solidity_source(sol_file.read_text(encoding="utf-8"), rel))
+        file_findings = scan_solidity_source(sol_file.read_text(encoding="utf-8"), rel)
+        findings.extend(file_findings)
+        if on_progress is not None:
+            on_progress(
+                ScanProgress(
+                    completed_files=completed_files,
+                    total_files=total_files,
+                    file=rel,
+                    file_findings=tuple(file_findings),
+                    total_findings=len(findings),
+                )
+            )
     return findings

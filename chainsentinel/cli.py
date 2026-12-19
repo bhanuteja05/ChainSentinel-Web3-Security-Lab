@@ -21,12 +21,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--markdown", type=Path, help="Optional Markdown audit report output path")
     parser.add_argument("--json", action="store_true", help="Print findings as JSON")
     parser.add_argument("--fail-on-high", action="store_true", help="Exit 1 if CRITICAL/HIGH findings exist")
+    parser.add_argument("--dashboard", action="store_true", help="Show live scan progress in a local browser dashboard")
+    parser.add_argument("--dashboard-port", type=int, default=8765, help="Local dashboard port (default: 8765)")
+    parser.add_argument("--watch", action="store_true", help="Re-scan Solidity files when they change (requires --dashboard)")
     args = parser.parse_args(argv)
 
     target = Path(args.target)
     if not target.exists():
         print(f"Error: target not found: {target}", file=sys.stderr)
         return 2
+
+    if args.dashboard:
+        if args.json:
+            parser.error("--dashboard cannot be combined with --json")
+        if not 1 <= args.dashboard_port <= 65535:
+            parser.error("--dashboard-port must be between 1 and 65535")
+        from chainsentinel.dashboard import serve_dashboard
+
+        try:
+            return serve_dashboard(
+                target,
+                sarif_path=args.sarif,
+                markdown_path=args.markdown,
+                fail_on_high=args.fail_on_high,
+                port=args.dashboard_port,
+                watch=args.watch,
+            )
+        except OSError as exc:
+            print(f"Error: could not start dashboard: {exc}", file=sys.stderr)
+            return 2
+    if args.watch:
+        parser.error("--watch requires --dashboard")
 
     findings = scan_directory(target)
     write_reports(findings, sarif_path=args.sarif, markdown_path=args.markdown)
