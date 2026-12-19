@@ -3,7 +3,7 @@ import path from "node:path";
 import solc from "solc";
 
 const rootDir = process.cwd();
-const dirs = ["contracts", "test"];
+const dirs = ["contracts", "test", "script"];
 const sources = {};
 
 function walk(dirPath) {
