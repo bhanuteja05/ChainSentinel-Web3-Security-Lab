@@ -16,6 +16,10 @@
 - **Security testing:** vulnerable and remediated Solidity examples are paired with EVM exploit PoCs, Foundry tests, fuzz tests, and an invariant test.
 - **CI:** GitHub Actions compiles the contracts and runs the scanner, monitor, and EVM tests.
 
+## Live Audit Dashboard Preview
+
+![ChainSentinel Live Audit Dashboard](docs/screenshots/dashboard.png)
+
 ## Architecture
 
 ```mermaid
